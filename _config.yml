@@ -13,16 +13,16 @@ sass:
 # Resume settings
 resume_avatar:                  "true"
 resume_name:                    "Brian Sullivan"
-resume_title:                   "Senior Web Engineer"
+resume_title:                   "Senior Full-Stack Engineer"
 
 # used for the contact button in _layouts/resume.html
 resume_contact_email:           "brian@bsullivan.io"
 
 # the next two items are used for schema itemprops in _layouts/resume.html
 resume_contact_telephone:       "732-600-6507"
-resume_contact_address:         "2522 Scotch Hill Road, Marcellus, NY"
+resume_contact_address:         "Central NY"
 
-resume_header_contact_info:     "2522 Scotch Hill Road, Marcellus, NY • 732-600-6507 • brian@bsullivan.io"
+resume_header_contact_info:     "Central NY • 732-600-6507 • brian@bsullivan.io • bsullivan.io"
 display_header_contact_info:    "false"
 
 resume_header_intro: "<p>Senior full-stack engineer with 15+ years building SaaS platforms, APIs, data pipelines, and automation across e-commerce and ad tech. Built and operated systems supporting billions of requests. Recent work includes LLM integrations, AI-assisted workflows, and agentic systems.</p>"
@@ -37,7 +37,7 @@ resume_looking_for_work:        "yes"
 # comment out to hide
 resume_section_experience:      true
 resume_section_education:       true
-resume_section_projects:        true
+resume_section_projects:        false
 resume_section_skills:          true
 resume_section_recognition:     false
 resume_section_links:           false
@@ -72,6 +72,7 @@ exclude:
   - TASK_BOARD.md
   - Tasks
   - .obsidian
+  - Custom Websites for Fire Departments - Business Plan.md
 
 # Google Analytics 4 — bsullivan.io web stream
 google_analytics_id: "G-B3Q2T69LFW"

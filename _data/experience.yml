@@ -1,30 +1,36 @@
 # Jobs
 
+# Independent
+- company: Brian Sullivan Web Services (independent)
+  position: Full-Stack Web Engineer
+  duration: Oct 2025 &ndash; Present
+  summary: <ul class='resume-item-list'><li>Offer website design and development services to small businesses and fire departments, covering builds, hosting, analytics and SEO</li><li>Built <a href="https://settlenothing.com">Rank Everything</a>, a social ranking game in Next.js, React, TypeScript, PostgreSQL and Drizzle ORM, with Elo-style rankings, category leaderboards and shareable lists</li><li>Built <a href="https://newsquick.app">newsquick.app</a>, an AI news aggregator on iOS and web that uses LLMs to summarize and group stories</li><li>Built <a href="https://www.makeamile.com">Make a Mile</a>, a React and Google Maps API app for planning and tracking trips</li></ul>
+
 # Senior Web Engineer
 - company: Marketfuel
   position: Senior Full-Stack Web Engineer
-  duration: April, 2024 &mdash; October, 2025
-  summary: <ul class='resume-item-list'><li>Led third-party integrations architecture across backend services and React interfaces for a SaaS e-commerce platform used by marketing agencies</li><li>Built features end-to-end across React and Ruby on Rails, including idempotent Rails APIs consumed by the frontend</li><li>Helped scale and modernize the platform for multi-tenancy while strengthening SOC 2-aligned security, dependency management, and compliance readiness</li><li>Reduced automated test suite runtime by 80% through improved test coverage and CI pipeline automation</li><li>Lowered AWS costs by 32% by monitoring, deploying, and tuning services for better scale efficiency</li><li>Used Sidekiq to build background processing and automation workflows that improved response times and reduced server load</li></ul>
+  duration: Apr 2024 &ndash; Oct 2025
+  summary: <ul class='resume-item-list'><li>Led third-party integrations architecture across backend services and React/TypeScript interfaces for a SaaS e-commerce platform used by marketing agencies</li><li>Built features end-to-end in React, TypeScript and Ruby on Rails, including idempotent Rails APIs consumed by the frontend</li><li>Helped scale and modernize the platform for multi-tenancy while strengthening SOC 2-aligned security, dependency management, and compliance readiness</li><li>Reduced automated test suite runtime by 80% through improved test coverage and CI pipeline automation</li><li>Lowered AWS costs by 32% by monitoring, deploying, and tuning services for better scale efficiency</li><li>Used Sidekiq to build background processing and automation workflows that improved response times and reduced server load</li></ul>
 
 
 # Mediaocean / Flashtalking progression
 - company: Mediaocean / Flashtalking
   roles:
     - position: Director, Feeds Automation & Engineering
-      duration: Feb, 2023 &mdash; Sept, 2023
+      duration: Feb 2023 &ndash; Sep 2023
       summary: <ul class='resume-item-list'><li>Led technical direction and engineering best practices for a global team building feed-driven automation and dynamic creative systems across PHP, Docker, and AWS</li><li>Reviewed pull requests, coordinated releases, and led software deployments using Git, Bitbucket, and Jenkins</li><li>Developed reusable internal and client-facing tools, including wrappers around internal APIs that streamlined delivery workflows</li><li>Ran code and documentation reviews that improved alignment, maintainability, and shared ownership across projects</li><li>Managed technical delivery for display, social, and dynamic video campaigns</li></ul>
     - position: Senior Web Services Engineer
-      duration: May, 2015 &mdash; Feb, 2023
-      summary: <ul class='resume-item-list'><li>Built and operated high-availability services and applications that supported billions of ad requests across the web</li><li>Developed automated data ingestion and transformation pipelines for client APIs and product catalogs, powering scalable services used in ad serving</li><li>Served as lead engineer for feeds, retargeting, social ad creation, and dynamic video automation across hundreds of campaigns</li><li>Delivered solutions for major enterprise brands across automotive, travel, and retail, including Lexus, Audi, Nissan, American Airlines, JetBlue, Royal Caribbean, Best Buy, and Dell</li></ul>
+      duration: May 2015 &ndash; Feb 2023
+      summary: <ul class='resume-item-list'><li>Built and operated high-availability services and applications, primarily in PHP, that supported billions of ad requests across the web</li><li>Developed automated data ingestion and transformation pipelines for client APIs and product catalogs, choosing languages and tools to fit each campaign's integrations</li><li>Served as lead engineer for feeds, retargeting, social ad creation, and dynamic video automation across hundreds of campaigns</li><li>Delivered solutions for major enterprise brands across automotive, travel, and retail, including Lexus, Audi, Nissan, American Airlines, JetBlue, Royal Caribbean, Best Buy, and Dell</li></ul>
 
 # Full-Stack Web Developer
 - company: Theatermania
   position: Full-Stack Web Developer
-  duration: May, 2013 &mdash; November, 2014
+  duration: May 2013 &ndash; Nov 2014
   summary: <ul class='resume-item-list'><li>Full-stack developer for Theatermania.com and WhatsOnStage.com websites</li><li>Developed and maintained custom CMS for high-traffic sites specializing in theater news, reviews and ticketing</li><li>Created custom WYSIWYG article editor for writers</li><li>Implemented new responsive front-end design</li></ul>
 
 # Full-Stack Web Developer
 - company: Inkwell Global Marketing
   position: Full-Stack Web Developer
-  duration: Jun, 2010 &mdash; March, 2013
+  duration: Jun 2010 &ndash; Mar 2013
   summary: <ul class='resume-item-list'><li>Lead full-stack developer creating branded internal stores for businesses</li><li>Developed and designed internal store websites for brands such as ADP, Grant Thornton, NYU</li><li>Leveraged E-Commerce platforms such as Opencart and Shopify while developing other sites from scratch</li><li>Developed OpenCart modules to add custom functionality</li><li>Created custom payment gateway flows (PayPal, employee discount programs, etc) and user authentication systems while adhering to PCI compliance rules</li></ul>
