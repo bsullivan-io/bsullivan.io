@@ -112,7 +112,16 @@ small { font: 700 10px system-ui; letter-spacing: .06em }
   border-radius: 50%; background: #111127dc;
 }
 .touch[data-scene=play] .right {
+  --action-size: clamp(82px, 12dvh, 112px);
   grid-template-rows: 44px;
+  grid-auto-rows: var(--action-size);
+}
+.touch .right :is([data-key=w], [data-key=space]) {
+  width: var(--action-size);
+  height: var(--action-size);
+  justify-self: center;
+  border-radius: 50%;
+  border-width: 2px;
 }
 .bank .held { background: var(--gold); color: #111226; transform: translateY(2px) }
 body[data-scene=play] .play { display: flex }
@@ -203,11 +212,16 @@ body[data-scene=play] .play { display: flex }
   }
   .touch[data-scene=play] .left [data-key=left] { height: 80%; align-self: center }
   .touch[data-scene=play] .left [data-key=right]:not(.held) { background: #113546ce }
-  .touch[data-scene=play] .right { right: var(--thumb-edge) }
+  .touch[data-scene=play] .right {
+    /* Keep a gap below Pause even when the Safari toolbar is visible. */
+    --action-size: min(clamp(96px, 13vw, 118px), 24.5dvh, calc(33.5dvh - 29px));
+    right: var(--thumb-edge);
+    grid-template-rows: none;
+    grid-auto-rows: var(--action-size);
+  }
   .touch[data-scene=play] .right [data-key=p] {
     position: fixed; right: var(--thumb-edge); top: 21dvh;
   }
-  .touch[data-scene=play] .right { grid-template-rows: none }
   .touch[data-scene=play] .bank button:not(.held) {
     background: #111127b8; box-shadow: inset 0 1px #ffffff38, 0 2px 4px #07071755;
     text-shadow: 0 1px 3px #080812;
