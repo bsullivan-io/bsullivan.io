@@ -97,9 +97,16 @@ body:not([data-scene=loading]) #load, [hidden] { display: none }
   box-shadow: inset 0 2px #ffffff28, inset 0 -4px #07071980, 0 3px 6px #080812;
 }
 .left button { font-size: 28px; flex-direction: column; line-height: 1 }
-.left .pause, .right [data-key=p] { font-size: 12px; color: #d6d7e8 }
+.left .pause { font-size: 12px; color: #d6d7e8 }
 small { font: 700 10px system-ui; letter-spacing: .06em }
 .bank .primary { color: var(--aqua); border-color: #54bfb6; background: linear-gradient(#205661, #123044) }
+.right [data-key=p] {
+  width: 44px; height: 44px; place-self: end; color: #fff3d7;
+  border-radius: 50%; background: #111127dc;
+}
+.touch:is([data-scene=play],[data-scene=pause],[data-scene=book]) .right {
+  grid-template-rows: 44px;
+}
 .bank .held { background: var(--gold); color: #111226; transform: translateY(2px) }
 body[data-scene=play] .play, body[data-scene=end] .end, body[data-scene=pause] .pause,
 body[data-scene=book] .book, body:is([data-scene=choose],[data-scene=book],[data-scene=pause]) .menu,
@@ -144,4 +151,38 @@ body:is([data-scene=choose],[data-scene=play],[data-scene=book],[data-scene=paus
 }
 @media (pointer: coarse) {
   .touch[data-scene=title] #touch { display: none }
+}
+
+/* While skating, use the full available rectangle. The thumb controls
+   sit in the side margins and overlap only the edges on narrower phones. */
+.touch[data-scene=play] {
+  --room: max(4px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+.touch[data-scene=play] main {
+  width: min(100%, calc((var(--height) - 8px)*16/9));
+}
+@media (orientation: landscape) {
+  .touch[data-scene=play] main {
+    /* Leave enough room to see the skater beside the left thumb. */
+    width: min(calc(100% - 2 * clamp(36px, 6vw, 48px)), calc((var(--height) - 8px)*16/9));
+    grid-template-areas: "game";
+    grid-template-columns: 1fr;
+  }
+  .touch[data-scene=play] .bank {
+    position: fixed; bottom: max(12dvh, calc(env(safe-area-inset-bottom) + 10px));
+    width: clamp(96px, 13vw, 140px); margin: 0;
+    grid-auto-rows: clamp(46px, 15dvh, 72px);
+  }
+  .touch[data-scene=play] .left { left: calc(var(--room) + 3px) }
+  .touch[data-scene=play] .right { right: calc(var(--room) + 3px) }
+  .touch[data-scene=play] .right [data-key=p] {
+    position: fixed; right: calc(var(--room) + 3px); top: 21dvh;
+  }
+  .touch[data-scene=play] .right { grid-template-rows: none }
+  .touch[data-scene=play] .bank button:not(.held) {
+    background: #111127b8; box-shadow: inset 0 1px #ffffff38, 0 2px 4px #07071755;
+    text-shadow: 0 1px 3px #080812;
+  }
+  .touch[data-scene=play] .bank .primary:not(.held) { background: #113546bf }
+  .touch[data-scene=play] header { display: none }
 }
