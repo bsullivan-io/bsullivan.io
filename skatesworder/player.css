@@ -112,7 +112,7 @@ small { font: 700 10px system-ui; letter-spacing: .06em }
   border-radius: 50%; background: #111127dc;
 }
 .touch[data-scene=play] .right {
-  --action-size: clamp(82px, 12dvh, 112px);
+  --action-size: clamp(88px, 13dvh, 120px);
   grid-template-rows: 44px;
   grid-auto-rows: var(--action-size);
 }
@@ -133,6 +133,7 @@ body[data-scene=play] .play { display: flex }
 .touch .left { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 @media (orientation: portrait) {
   .touch .left [data-key=right] { width: 82px }
+  .touch .right [data-key=p] { position: relative; bottom: 6px }
   .touch .left { grid-template-rows: 60px 82px }
 }
 .touch footer div, body.touch[data-mode] #pad { display: none !important }
@@ -190,12 +191,14 @@ body[data-scene=play] .play { display: flex }
      clear of it without losing that strip across the entire canvas. */
   .touch[data-scene=play] {
     padding: env(safe-area-inset-top) 0 0;
+    grid-template-rows: minmax(0, 1fr);
     --play-height: calc(100dvh - env(safe-area-inset-top));
     --thumb-edge: max(6px, calc(var(--room) - 18px));
   }
   .touch[data-scene=play] main {
-    /* Count the notch margin once. Keep the skater clear of Forward. */
-    width: min(calc(100% - 2 * (var(--thumb-edge) + 32px)), calc(var(--play-height)*16/9));
+    /* Fill more of wide phones by trimming at most 20 game pixels from
+       each vertical edge. The HUD moves inside the visible area. */
+    width: min(calc(100% - 2 * (var(--thumb-edge) + clamp(12px, 140px - 20vw, 30px))), calc(var(--play-height)*1.92));
     grid-template-areas: "game";
     grid-template-columns: 1fr;
   }
@@ -214,13 +217,14 @@ body[data-scene=play] .play { display: flex }
   .touch[data-scene=play] .left [data-key=right]:not(.held) { background: #113546ce }
   .touch[data-scene=play] .right {
     /* Keep a gap below Pause even when the Safari toolbar is visible. */
-    --action-size: min(clamp(96px, 13vw, 118px), 24.5dvh, calc(33.5dvh - 29px));
+    --action-size: min(clamp(104px, 14vw, 128px), 26.5dvh, calc(36dvh - 29px));
+    min-width: var(--action-size);
     right: var(--thumb-edge);
     grid-template-rows: none;
     grid-auto-rows: var(--action-size);
   }
   .touch[data-scene=play] .right [data-key=p] {
-    position: fixed; right: var(--thumb-edge); top: 21dvh;
+    position: fixed; right: var(--thumb-edge); top: 15dvh;
   }
   .touch[data-scene=play] .bank button:not(.held) {
     background: #111127b8; box-shadow: inset 0 1px #ffffff38, 0 2px 4px #07071755;

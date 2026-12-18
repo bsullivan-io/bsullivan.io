@@ -16,12 +16,23 @@ let padKeys = new Set();
 let activePad = null;
 let taps = [];
 let mode = 'keyboard';
+let inset = 0;
+
+// Report the hidden edges in the game's 540-unit coordinate system.
+function updateInset() {
+  const rect = canvas.getBoundingClientRect();
+  const crop = Math.max(0, rect.bottom - window.innerHeight);
+  inset = rect.height ? Math.ceil(540 * crop / rect.height) : 0;
+  publish();
+}
+new ResizeObserver(updateInset).observe(canvas);
+window.addEventListener('resize', updateInset);
 
 // A tap can start and end between two game frames. Keep the press until
 // the Lua side acknowledges it, separately from currently held inputs.
 function publish() {
   const held = new Set([...padKeys, ...Array.from(pointers.values(), b => b.dataset.key)]);
-  const message = mode + ':' + [...held].join(' ') + ':' + taps.join(' ') + '\n';
+  const message = mode + '/' + inset + ':' + [...held].join(' ') + ':' + taps.join(' ') + '\n';
   encoder.encodeInto(message, controls);
   body.dataset.mode = mode;
 }
