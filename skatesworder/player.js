@@ -13,6 +13,7 @@ const controls = new Uint8Array(512);
 const encoder = new TextEncoder();
 const pointers = new Map();
 let padKeys = new Set();
+let activePad = null;
 let taps = [];
 let mode = 'keyboard';
 
@@ -111,6 +112,12 @@ window.addEventListener('keydown', e => {
 }, true);
 document.addEventListener('contextmenu', e => e.preventDefault());
 
+// Xbox 360, Xbox One and DualSense share the browser's standard layout.
+// Use physical positions regardless of platform-specific controller IDs.
+const standardButtons = {jump:0, cancel:1, trick:2, previous:4, next:5, back:8, start:9};
+const rawSwitchButtons = {...standardButtons, jump:1, cancel:0, trick:3};
+const rawProButtons = {...rawSwitchButtons, trick:4, previous:6, next:7, back:10, start:11};
+
 // A raw Pro 2 (Bluetooth 2dc8:6006) has a hat switch, two extra
 // face-button slots and analog triggers. Never apply this to a browser
 // that has already translated it to the standard Gamepad layout.
@@ -118,14 +125,15 @@ function readPad(pad, before) {
   const next = new Set();
   const held = i => pad.buttons[i]?.pressed || pad.buttons[i]?.value > .5;
   const rawPro = !pad.mapping && /8bitdo pro 2|2dc8.*6006/i.test(pad.id);
-  const swap = rawPro || (!pad.mapping && /switch pro controller/i.test(pad.id));
-  if (held(swap ? 1 : 0)) next.add('space');
-  if (held(swap ? 0 : 1)) next.add('escape');
-  if (held(rawPro ? 4 : swap ? 3 : 2)) next.add('w');
-  if (held(rawPro ? 11 : 9)) next.add('start');
-  if (held(rawPro ? 10 : 8)) next.add('back');
-  if (held(rawPro ? 6 : 4)) next.add('[');
-  if (held(rawPro ? 7 : 5)) next.add(']');
+  const buttons = rawPro ? rawProButtons
+    : !pad.mapping && /switch pro controller/i.test(pad.id) ? rawSwitchButtons : standardButtons;
+  if (held(buttons.jump)) next.add('space');
+  if (held(buttons.cancel)) next.add('escape');
+  if (held(buttons.trick)) next.add('w');
+  if (held(buttons.start)) next.add('start');
+  if (held(buttons.back)) next.add('back');
+  if (held(buttons.previous)) next.add('[');
+  if (held(buttons.next)) next.add(']');
 
   if (rawPro) {
     // Chromium on macOS indexes the hat at usage 0x39 - 0x30.
@@ -161,11 +169,31 @@ function readPad(pad, before) {
 function pollPad() {
   let list;
   try { list = navigator.getGamepads?.() || []; }
-  catch { return; } // the embedding page may disallow the Gamepad API
-  const pad = Array.from(list).find(p => p && p.connected);
-  const next = pad && !document.hidden && document.hasFocus() ? readPad(pad, padKeys) : new Set();
-  if (next.size !== padKeys.size || [...next].some(k => !padKeys.has(k))) {
-    const before = padKeys;
+  catch { list = []; } // Release held controls if access is lost.
+  const pads = Array.from(list).filter(p => p && p.connected);
+  let next = new Set();
+  let selected = null;
+  if (!document.hidden && document.hasFocus()) {
+    // Keep a held combo on one controller. An idle slot must never block another pad.
+    const current = pads.find(p => p.index === activePad);
+    if (current) {
+      next = readPad(current, padKeys);
+      if (next.size) selected = current.index;
+    }
+    if (!next.size) {
+      for (const pad of pads) {
+        if (pad === current) continue;
+        next = readPad(pad, new Set());
+        if (next.size) {
+          selected = pad.index;
+          break;
+        }
+      }
+    }
+  }
+  if (selected !== activePad || next.size !== padKeys.size || [...next].some(k => !padKeys.has(k))) {
+    const before = selected === activePad ? padKeys : new Set();
+    activePad = selected;
     padKeys = next;
     if (next.size) {
       mode = 'pad';
@@ -176,7 +204,7 @@ function pollPad() {
     for (const key of next) if (!before.has(key)) press('!' + key);
     publish();
   }
-  if (!pad && mode === 'pad') {
+  if (!pads.length && mode === 'pad') {
     mode = body.classList.contains('touch') ? 'touch' : 'keyboard';
     publish();
   }
