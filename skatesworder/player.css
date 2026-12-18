@@ -6,6 +6,13 @@
   --room: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
   --height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
+html {
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+body.touch { overflow: hidden; position: fixed; inset: 0; min-height: 0; height: 100dvh }
+body.touch main, body.touch canvas, body.touch .bank { touch-action: none }
 body {
   margin: 0;
   background: radial-gradient(ellipse at 50% 45%, #282341, #101023 66%, #080812);
@@ -164,33 +171,41 @@ body[data-scene=play] .play { display: flex }
 /* While skating, use the full available rectangle. The thumb controls
    sit in the side margins and overlap only the edges on narrower phones. */
 .touch[data-scene=play] {
-  --room: max(4px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --room: max(0px, env(safe-area-inset-left), env(safe-area-inset-right));
 }
 .touch[data-scene=play] main {
-  width: min(100%, calc((var(--height) - 8px)*16/9));
+  width: min(100%, calc(var(--height)*16/9));
 }
 @media (orientation: landscape) {
+  /* The home indicator sits below the middle of the scene. Keep buttons
+     clear of it without losing that strip across the entire canvas. */
+  .touch[data-scene=play] {
+    padding: env(safe-area-inset-top) 0 0;
+    --play-height: calc(100dvh - env(safe-area-inset-top));
+    --thumb-edge: max(6px, calc(var(--room) - 18px));
+  }
   .touch[data-scene=play] main {
-    /* Leave enough room to see the skater beside the left thumb. */
-    width: min(calc(100% - 2 * clamp(36px, 6vw, 48px)), calc((var(--height) - 8px)*16/9));
+    /* Count the notch margin once. Keep the skater clear of Forward. */
+    width: min(calc(100% - 2 * (var(--thumb-edge) + 32px)), calc(var(--play-height)*16/9));
     grid-template-areas: "game";
     grid-template-columns: 1fr;
   }
+  .touch[data-scene=play] #stage { box-shadow: none }
   .touch[data-scene=play] .bank {
     position: fixed; bottom: max(12dvh, calc(env(safe-area-inset-bottom) + 10px));
     width: clamp(96px, 13vw, 140px); margin: 0;
     grid-auto-rows: clamp(46px, 15dvh, 72px);
   }
   .touch[data-scene=play] .left {
-    left: calc(var(--room) + 3px);
+    left: var(--thumb-edge);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: clamp(46px, 15dvh, 72px) clamp(68px, 10vw, 92px);
   }
   .touch[data-scene=play] .left [data-key=left] { height: 80%; align-self: center }
   .touch[data-scene=play] .left [data-key=right]:not(.held) { background: #113546ce }
-  .touch[data-scene=play] .right { right: calc(var(--room) + 3px) }
+  .touch[data-scene=play] .right { right: var(--thumb-edge) }
   .touch[data-scene=play] .right [data-key=p] {
-    position: fixed; right: calc(var(--room) + 3px); top: 21dvh;
+    position: fixed; right: var(--thumb-edge); top: 21dvh;
   }
   .touch[data-scene=play] .right { grid-template-rows: none }
   .touch[data-scene=play] .bank button:not(.held) {

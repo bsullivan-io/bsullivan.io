@@ -46,6 +46,18 @@ function setTouch(enabled) {
 setTouch(matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0);
 touch.onclick = () => setTouch(!body.classList.contains('touch'));
 
+// Safari can recognize a double tap or a pinch even when pointerdown
+// was cancelled. Cancel the native gestures, keeping every pointer press.
+// Header buttons and the retry link still need their native click events.
+function preventGameGesture(event) {
+  if (!event.cancelable || !body.classList.contains('touch')) return;
+  if (event.target.closest?.('header, a') && event.touches?.length < 2) return;
+  event.preventDefault();
+}
+for (const name of ['touchstart','touchmove','touchend','gesturestart','gesturechange','gestureend','dblclick']) {
+  document.addEventListener(name, preventGameGesture, {capture: true, passive: false});
+}
+
 for (const button of document.querySelectorAll('[data-key]')) {
   button.onpointerdown = e => {
     if (e.button !== 0) return;
