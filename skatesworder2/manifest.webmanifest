@@ -1,0 +1,9 @@
+{
+  "name": "Skatesworder 2",
+  "short_name": "Skatesworder 2",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0b18",
+  "theme_color": "#0b0b18"
+}

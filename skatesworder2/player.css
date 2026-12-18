@@ -1,0 +1,234 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+:root {
+  color-scheme: dark;
+  --gold: #ffda90;
+  --aqua: #7ff5df;
+  --room: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+html {
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+body.touch { overflow: hidden; position: fixed; inset: 0; min-height: 0; height: 100dvh }
+body.touch main, body.touch canvas, body.touch .bank { touch-action: none }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 45%, #282341, #101023 66%, #080812);
+  color: #fff2d5;
+  font: 600 14px system-ui, sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) var(--room) env(safe-area-inset-bottom);
+  display: grid;
+  place-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+main {
+  width: min(1200px, 95vw, calc((var(--height) - 118px)*16/9));
+  display: grid;
+  grid-template-areas: "head head" "game game" "foot foot";
+  grid-template-columns: 1fr 1fr;
+}
+header { grid-area: head; display: flex; align-items: center; gap: 6px; height: 55px }
+h1, strong {
+  display: flex;
+  align-items: center;
+  margin: 0 auto 0 0;
+  text-transform: uppercase;
+  color: var(--gold);
+  font: bold clamp(15px, 2vw, 21px) Georgia, serif;
+  letter-spacing: .09em;
+}
+i {
+  width: .65em; height: .65em; display: block;
+  background: linear-gradient(135deg, var(--aqua) 50%, #1c888b 50%);
+  transform: rotate(45deg);
+  outline: 1px solid var(--gold); outline-offset: 2px;
+  margin: 0 .9em 0 .3em;
+}
+button {
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; touch-action: none; cursor: pointer;
+  background: transparent; color: #d1cfea; border: 0; border-radius: 6px;
+}
+header button { height: 40px; padding: 0 10px; gap: 7px }
+button:hover { color: white; background-color: #ffffff0b }
+button[aria-pressed=true] { color: var(--aqua) }
+svg { width: 21px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linejoin: round }
+#stage {
+  grid-area: game; position: relative; width: 100%; align-self: center;
+  box-shadow: 0 0 0 1px #edc887, 0 0 0 3px #090913, 0 0 0 4px #96664b, 0 15px 60px #05051190;
+  aspect-ratio: 16/9;
+}
+canvas { width: 100% !important; height: 100% !important; position: absolute; inset: 0; display: block }
+#load {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1em; background: radial-gradient(#26243d, #100e21);
+}
+#load i { margin: 0; font-size: 1.3em; animation: glow 1.4s ease-in-out infinite alternate }
+@keyframes glow { to { box-shadow: 0 0 24px var(--aqua) } }
+strong { font-size: clamp(21px, 5vw, 48px); margin: 0 }
+progress { width: min(70%, 300px); height: 6px; accent-color: var(--aqua) }
+#status, footer { color: #bab8d0; text-align: center }
+a { color: var(--aqua) }
+footer { grid-area: foot; padding: 20px 0 10px }
+#keys, body[data-mode=pad] #pad { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 2.5vw }
+kbd {
+  display: inline-block; margin-right: .25em; padding: .23em .55em;
+  color: #fff2d5; font: 650 13px system-ui; background: #25243a;
+  border: 1px solid #58566e; border-bottom-width: 3px; border-radius: 5px;
+}
+.bank, .bank button, #pad, body[data-mode=pad] #keys, footer p,
+body:not([data-scene=loading]) #load, [hidden] { display: none }
+.touch main {
+  width: min(100%, 960px, calc((var(--height) - 285px)*16/9));
+  grid-template-areas: "head head" "game game" "left right" "foot foot";
+  gap: 8px;
+}
+.touch .bank {
+  display: grid; gap: 8px; align-content: center; margin-top: 16px;
+  width: min(100%, 160px); grid-auto-rows: clamp(50px, 8vh, 66px);
+}
+.bank.left { grid-area: left }
+.bank.right { grid-area: right; justify-self: end; max-width: 135px }
+.bank button {
+  background: linear-gradient(#34334f, #1b1a32);
+  color: var(--gold); border: 1px solid #ae8e68; font-weight: 750;
+  text-transform: uppercase; letter-spacing: .04em; font-size: clamp(13px, 2vw, 17px);
+  box-shadow: inset 0 2px #ffffff28, inset 0 -4px #07071980, 0 3px 6px #080812;
+}
+.left button { font-size: 28px; flex-direction: column; line-height: 1 }
+
+small { font: 700 10px system-ui; letter-spacing: .06em }
+.bank .primary { color: var(--aqua); border-color: #54bfb6; background: linear-gradient(#205661, #123044) }
+.right [data-key=p] {
+  width: 44px; height: 44px; place-self: end; color: #fff3d7;
+  border-radius: 50%; background: #111127dc;
+}
+.touch[data-scene=play] .right {
+  --action-size: clamp(82px, 12dvh, 112px);
+  grid-template-rows: 44px;
+  grid-auto-rows: var(--action-size);
+}
+.touch .right :is([data-key=w], [data-key=space]) {
+  width: var(--action-size);
+  height: var(--action-size);
+  justify-self: center;
+  border-radius: 50%;
+  border-width: 2px;
+}
+.bank .held { background: var(--gold); color: #111226; transform: translateY(2px) }
+body[data-scene=play] .play { display: flex }
+.touch .left [data-key=right] {
+  width: clamp(68px, 10vw, 92px); aspect-ratio: 1; border-radius: 50%;
+  align-self: center; justify-self: start; font-size: 36px;
+  color: var(--aqua); border: 2px solid #6be3d6;
+}
+.touch .left { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+@media (orientation: portrait) {
+  .touch .left [data-key=right] { width: 82px }
+  .touch .left { grid-template-rows: 60px 82px }
+}
+.touch footer div, body.touch[data-mode] #pad { display: none !important }
+.touch footer p { display: block; margin: 0; font-size: 12px }
+@media (orientation: landscape) {
+  .touch { --side: clamp(96px, 14vw, 158px) }
+  .touch main {
+    width: min(100%, calc(var(--height)*16/9 + 2*var(--side) - 4px));
+    grid-template-areas: "left game right"; grid-template-columns: var(--side) 1fr var(--side);
+    gap: 9px;
+  }
+  .touch header { position: fixed; right: var(--room); top: env(safe-area-inset-top); height: 42px; gap: 0; z-index: 2 }
+  .touch header :is(h1,span), .touch footer { display: none }
+  .touch #sound { position: fixed; top: env(safe-area-inset-top); left: var(--room); font-size: 11px; padding: 0 4px }
+  .touch .bank { margin-top: 22px; grid-auto-rows: clamp(45px, 16dvh, 72px); gap: 5px }
+  .touch .left button { font-size: 24px }
+}
+@media (max-height: 540px), (max-width: 700px) {
+  body:not(.touch) main { width: min(100%, calc((var(--height) - 62px)*16/9)) }
+  body:not(.touch) footer, header button span { display: none }
+}
+:fullscreen body:not(.touch) main {
+  width: min(100%, calc((var(--height) - 10px)*16/9));
+}
+:fullscreen body:not(.touch) :is(header,footer) { display: none }
+
+/* All menus are direct touch targets. Give the whole playfield to them. */
+.touch:not([data-scene=play]) .bank { display: none }
+.touch:not([data-scene=play]) main {
+  width: min(100%, 1200px, calc((var(--height) - 115px)*16/9));
+  grid-template-areas: "head head" "game game" "foot foot";
+}
+@media (orientation: landscape) {
+  .touch:not([data-scene=play]) main {
+    width: min(100%, 1200px, calc((var(--height) - 12px)*16/9));
+    grid-template-areas: "game game";
+    grid-template-columns: 1fr 1fr;
+  }
+  .touch:not([data-scene=play]) header button { background: #090916aa }
+}
+@media (pointer: coarse) {
+  .touch:not([data-scene=play]) #touch { display: none }
+}
+
+/* While skating, use the full available rectangle. The thumb controls
+   sit in the side margins and overlap only the edges on narrower phones. */
+.touch[data-scene=play] {
+  --room: max(0px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+.touch[data-scene=play] main {
+  width: min(100%, calc(var(--height)*16/9));
+}
+@media (orientation: landscape) {
+  /* The home indicator sits below the middle of the scene. Keep buttons
+     clear of it without losing that strip across the entire canvas. */
+  .touch[data-scene=play] {
+    padding: env(safe-area-inset-top) 0 0;
+    --play-height: calc(100dvh - env(safe-area-inset-top));
+    --thumb-edge: max(6px, calc(var(--room) - 18px));
+  }
+  .touch[data-scene=play] main {
+    /* Count the notch margin once. Keep the skater clear of Forward. */
+    width: min(calc(100% - 2 * (var(--thumb-edge) + 32px)), calc(var(--play-height)*16/9));
+    grid-template-areas: "game";
+    grid-template-columns: 1fr;
+  }
+  .touch[data-scene=play] #stage { box-shadow: none }
+  .touch[data-scene=play] .bank {
+    position: fixed; bottom: max(12dvh, calc(env(safe-area-inset-bottom) + 10px));
+    width: clamp(96px, 13vw, 140px); margin: 0;
+    grid-auto-rows: clamp(46px, 15dvh, 72px);
+  }
+  .touch[data-scene=play] .left {
+    left: var(--thumb-edge);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: clamp(46px, 15dvh, 72px) clamp(68px, 10vw, 92px);
+  }
+  .touch[data-scene=play] .left [data-key=left] { height: 80%; align-self: center }
+  .touch[data-scene=play] .left [data-key=right]:not(.held) { background: #113546ce }
+  .touch[data-scene=play] .right {
+    /* Keep a gap below Pause even when the Safari toolbar is visible. */
+    --action-size: min(clamp(96px, 13vw, 118px), 24.5dvh, calc(33.5dvh - 29px));
+    right: var(--thumb-edge);
+    grid-template-rows: none;
+    grid-auto-rows: var(--action-size);
+  }
+  .touch[data-scene=play] .right [data-key=p] {
+    position: fixed; right: var(--thumb-edge); top: 21dvh;
+  }
+  .touch[data-scene=play] .bank button:not(.held) {
+    background: #111127b8; box-shadow: inset 0 1px #ffffff38, 0 2px 4px #07071755;
+    text-shadow: 0 1px 3px #080812;
+  }
+  .touch[data-scene=play] .bank .primary:not(.held) { background: #113546bf }
+  .touch[data-scene=play] header { display: none }
+}
+@media (orientation: landscape) and (max-aspect-ratio: 2/1) {
+  .touch[data-scene=play] .left { bottom: max(17dvh, calc(env(safe-area-inset-bottom) + 12px)) }
+}

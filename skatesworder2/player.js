@@ -1,0 +1,363 @@
+'use strict';
+
+const body = document.body;
+const canvas = document.querySelector('#canvas');
+const touch = document.querySelector('#touch');
+const full = document.querySelector('#full');
+const music = document.querySelector('audio');
+const statusText = document.querySelector('#status');
+const progress = document.querySelector('progress');
+const version = document.querySelector('meta[name="game-version"]').content;
+const storePrefix = 'skatesworder2.';
+const playhead = new Uint8Array(24);
+function syncMusic() {
+  const time = music.paused || music.readyState < 2 ? -1 : music.currentTime;
+  encoder.encodeInto(time.toFixed(3) + '\n', playhead);
+  requestAnimationFrame(syncMusic);
+}
+const controls = new Uint8Array(512);
+const encoder = new TextEncoder();
+const pointers = new Map();
+let padKeys = new Set();
+let activePad = null;
+let taps = [];
+let mode = 'keyboard';
+
+// A tap can start and end between two game frames. Keep the press until
+// the Lua side acknowledges it, separately from currently held inputs.
+function publish() {
+  const held = new Set([...padKeys, ...Array.from(pointers.values(), b => b.dataset.key)]);
+  const message = mode + ':' + [...held].join(' ') + ':' + taps.join(' ') + '\n';
+  encoder.encodeInto(message, controls);
+  body.dataset.mode = mode;
+}
+
+function press(key) {
+  if (taps.length < 32) taps.push(key);
+  publish();
+}
+
+function release(id) {
+  const button = pointers.get(id);
+  pointers.delete(id);
+  if (button && ![...pointers.values()].includes(button)) button.classList.remove('held');
+  publish();
+}
+
+function setTouch(enabled) {
+  for (const id of pointers.keys()) release(id);
+  body.classList.toggle('touch', enabled);
+  touch.setAttribute('aria-pressed', enabled);
+  mode = enabled ? 'touch' : 'keyboard';
+  publish();
+}
+setTouch(matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0);
+touch.onclick = () => setTouch(!body.classList.contains('touch'));
+
+// Safari can recognize a double tap or a pinch even when pointerdown
+// was cancelled. Cancel the native gestures, keeping every pointer press.
+// Header buttons and the retry link still need their native click events.
+function preventGameGesture(event) {
+  if (!event.cancelable || !body.classList.contains('touch')) return;
+  if (event.target.closest?.('header, a') && event.touches?.length < 2) return;
+  event.preventDefault();
+}
+for (const name of ['touchstart','touchmove','touchend','gesturestart','gesturechange','gestureend','dblclick']) {
+  document.addEventListener(name, preventGameGesture, {capture: true, passive: false});
+}
+
+for (const button of document.querySelectorAll('[data-key]')) {
+  button.onpointerdown = e => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    mode = 'touch';
+    const held = [...pointers.values()].includes(button);
+    pointers.set(e.pointerId, button);
+    button.classList.add('held');
+    if (!held) press(button.dataset.key);
+  };
+  button.onpointerup = button.onlostpointercapture = button.onpointercancel = e => release(e.pointerId);
+}
+
+canvas.onpointerdown = e => {
+  if (body.dataset.scene === 'play' || e.button !== 0) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - rect.left) * 960 / rect.width);
+  const y = Math.floor((e.clientY - rect.top) * 540 / rect.height);
+  if (e.pointerType === 'touch') mode = 'touch';
+  press('@' + x + ',' + y);
+};
+
+function clearInput() {
+  for (const id of pointers.keys()) release(id);
+  padKeys.clear();
+  taps = [];
+  press('blur');
+}
+window.addEventListener('blur', clearInput);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    clearInput();
+    music.pause();
+  } else playMusic();
+});
+
+function fullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().catch(() => {});
+}
+full.hidden = !document.fullscreenEnabled;
+full.onclick = fullscreen;
+window.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab','F3','Enter'].includes(e.code)) e.preventDefault();
+  if (e.code === 'KeyF' && !e.repeat && !full.hidden) fullscreen();
+  mode = 'keyboard';
+  publish();
+}, true);
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// Xbox 360, Xbox One and DualSense share the browser's standard layout.
+// Use physical positions regardless of platform-specific controller IDs.
+const standardButtons = {jump:0, cancel:1, trick:2, previous:4, next:5, back:8, start:9};
+const rawSwitchButtons = {...standardButtons, jump:1, cancel:0, trick:3};
+const rawProButtons = {...rawSwitchButtons, trick:4, previous:6, next:7, back:10, start:11};
+
+// A raw Pro 2 (Bluetooth 2dc8:6006) has a hat switch, two extra
+// face-button slots and analog triggers. Never apply this to a browser
+// that has already translated it to the standard Gamepad layout.
+function readPad(pad, before) {
+  const next = new Set();
+  const held = i => pad.buttons[i]?.pressed || pad.buttons[i]?.value > .5;
+  const rawPro = !pad.mapping && /8bitdo pro 2|2dc8.*6006/i.test(pad.id);
+  const buttons = rawPro ? rawProButtons
+    : !pad.mapping && /switch pro controller/i.test(pad.id) ? rawSwitchButtons : standardButtons;
+  if (held(buttons.jump)) next.add('space');
+  if (held(buttons.cancel)) next.add('escape');
+  if (held(buttons.trick)) next.add('w');
+  if (held(buttons.start)) next.add('start');
+  if (held(buttons.back)) next.add('back');
+  if (held(buttons.previous)) next.add('[');
+  if (held(buttons.next)) next.add(']');
+
+  if (rawPro) {
+    // Chromium on macOS indexes the hat at usage 0x39 - 0x30.
+    // Neutral may be outside [-1,1], or zero before the first report.
+    const hat = pad.axes[9];
+    const step = (hat + 1) * 3.5;
+    const index = Math.round(step);
+    if (index >= 0 && index < 8 && Math.abs(step - index) < .2) {
+      const dirs = ['up','right','down','left'];
+      next.add(dirs[Math.floor(index/2)]);
+      if (index % 2) next.add(dirs[(index+1)/2 % 4]);
+    }
+    // HID brake and accelerator fill the first unused axis slots.
+    if (pad.axes.length >= 10 ? pad.axes[4] > 0 : held(8)) next.add('q');
+    if (pad.axes.length >= 10 ? pad.axes[3] > 0 : held(9)) next.add('e');
+  } else {
+    if (held(6)) next.add('q');
+    if (held(7)) next.add('e');
+    ['up','down','left','right'].forEach((key,i) => {
+      if (held(12+i)) next.add(key);
+    });
+  }
+  function stick(value, low, high) {
+    if (next.has(low) || next.has(high)) return;
+    if (value < -(before.has(low) ? .32 : .5)) next.add(low);
+    else if (value > (before.has(high) ? .32 : .5)) next.add(high);
+  }
+  stick(pad.axes[0], 'left', 'right');
+  stick(pad.axes[1], 'up', 'down');
+  return next;
+}
+
+function pollPad() {
+  let list;
+  try { list = navigator.getGamepads?.() || []; }
+  catch { list = []; } // Release held controls if access is lost.
+  const pads = Array.from(list).filter(p => p && p.connected);
+  let next = new Set();
+  let selected = null;
+  if (!document.hidden && document.hasFocus()) {
+    // Keep a held combo on one controller. An idle slot must never block another pad.
+    const current = pads.find(p => p.index === activePad);
+    if (current) {
+      next = readPad(current, padKeys);
+      if (next.size) selected = current.index;
+    }
+    if (!next.size) {
+      for (const pad of pads) {
+        if (pad === current) continue;
+        next = readPad(pad, new Set());
+        if (next.size) {
+          selected = pad.index;
+          break;
+        }
+      }
+    }
+  }
+  if (selected !== activePad || next.size !== padKeys.size || [...next].some(k => !padKeys.has(k))) {
+    const before = selected === activePad ? padKeys : new Set();
+    activePad = selected;
+    padKeys = next;
+    if (next.size) {
+      mode = 'pad';
+      if (!unlocked && music.paused && music.src) {
+        music.play().catch(() => { if (!unlocked) document.querySelector('#sound').hidden = false; });
+      }
+    }
+    for (const key of next) if (!before.has(key)) press('!' + key);
+    publish();
+  }
+  if (!pads.length && mode === 'pad') {
+    mode = body.classList.contains('touch') ? 'touch' : 'keyboard';
+    publish();
+  }
+  requestAnimationFrame(pollPad);
+}
+
+// Browsers can defer sound until the first user gesture.
+let unlocked = false;
+let gainNode, trackGain = 1;
+function playMusic() {
+  if (unlocked && music.src && music.paused && !document.hidden) music.play().catch(() => {});
+}
+function setGain(gain) {
+  trackGain = gain;
+  if (gainNode) gainNode.gain.value = gain;
+  else music.volume = gain;
+}
+function unlock() {
+  if (!unlocked) {
+    unlocked = true;
+    document.querySelector('#sound').hidden = true;
+    // iOS ignores media element volume changes. Mix through a gain node.
+    if (window.AudioContext) {
+      const context = new AudioContext();
+      gainNode = context.createGain();
+      gainNode.gain.value = trackGain;
+      music.volume = 1;
+      context.createMediaElementSource(music).connect(gainNode).connect(context.destination);
+    }
+  }
+  if (gainNode?.context.state === 'suspended') gainNode.context.resume();
+  playMusic();
+}
+for (const event of ['pointerdown','touchend','keydown']) window.addEventListener(event, unlock, true);
+music.onended = () => press('ended');
+
+// The version file is tiny. A fresh query also bypasses the Pages edge cache.
+let checking = false;
+let pendingVersion;
+let navigating = false;
+
+function applyUpdate() {
+  if (!pendingVersion || navigating || document.hidden) return;
+  if (!['title', 'end'].includes(body.dataset.scene)) return;
+  const url = new URL(location.href);
+  // If an edge served the old HTML during deployment, avoid a reload loop.
+  if (url.searchParams.get('release') === pendingVersion) return;
+  navigating = true;
+  url.searchParams.set('release', pendingVersion);
+  location.replace(url.href);
+}
+
+async function checkVersion() {
+  if (checking || navigating || document.hidden || !navigator.onLine) return;
+  checking = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch('version.txt?check=' + Date.now(), {
+      cache: 'no-store', signal: controller.signal
+    });
+    if (!response.ok) return;
+    const latest = (await response.text()).trim();
+    if (!/^[a-f0-9]{16}$/.test(latest)) return;
+    pendingVersion = latest !== version ? latest : null;
+    applyUpdate();
+  } catch {
+    // A connection loss should never stop a running game.
+  } finally {
+    clearTimeout(timeout);
+    checking = false;
+  }
+}
+
+window.addEventListener('pageshow', checkVersion);
+document.addEventListener('visibilitychange', checkVersion);
+window.addEventListener('online', checkVersion);
+setInterval(checkVersion, 60000);
+
+function fail(message) {
+  body.dataset.scene = 'loading';
+  progress.hidden = true;
+  statusText.textContent = message;
+  document.querySelector('#load a').hidden = false;
+}
+function output(line) {
+  if (line === 'web:consumed') {
+    taps = [];
+    publish();
+  } else if (line.startsWith('web:scene ')) {
+    body.dataset.scene = line.slice(10);
+    applyUpdate();
+    for (const id of pointers.keys()) release(id);
+  } else if (line.startsWith('web:gain ')) {
+    setGain(Number(line.slice(9)));
+  } else if (line.startsWith('web:track ')) {
+    const [,gain,...title] = line.split(' ');
+    music.src = 'music/' + encodeURIComponent(title.join(' ')) + '.mp3?v=' + version;
+    setGain(Number(gain));
+    playMusic();
+  } else if (line.startsWith('web:save ')) {
+    const [,name,...data] = line.split(' ');
+    try { localStorage.setItem(storePrefix + name, data.join(' ').replaceAll('|','\n')); } catch {}
+  } else {
+    console.log(line);
+    if (line.startsWith('Error:')) fail('The game stopped. Reload to try again.');
+  }
+}
+
+async function launch() {
+  const response = await fetch(canvas.dataset.src);
+  if (!response.ok) throw Error('Game download failed');
+  const length = Number(response.headers.get('content-length'));
+  const reader = response.body.getReader();
+  const chunks = [];
+  let bytes = 0;
+  while (true) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    bytes += value.length;
+    if (length) progress.value = bytes / length;
+  }
+  const data = new Uint8Array(await new Blob(chunks).arrayBuffer());
+  statusText.textContent = 'Starting LÖVE…';
+  const options = {
+    locateFile: path => path === 'love.wasm' ? path + '?v=' + version : path,
+    canvas, arguments: ['./game.love'], INITIAL_MEMORY: 128 * 1024 * 1024,
+    print: output, printErr: console.warn,
+    onAbort: () => fail('Could not start LÖVE. Check that WebGL is enabled.'),
+    preRun: [() => {
+      options.FS_createDataFile('/', 'game.love', data, true, false, true);
+      options.FS_createDataFile('/', 'playhead', playhead, true, false, true);
+      options.FS_createDataFile('/', 'controls', controls, true, false, true);
+      for (const name of ['leaderboard.txt', 'volume.txt']) {
+        let value = '';
+        try { value = localStorage.getItem(storePrefix + name) || ''; } catch {}
+        options.FS_createDataFile('/', name, encoder.encode(value), true, false, true);
+      }
+    }]
+  };
+  syncMusic();
+  requestAnimationFrame(pollPad);
+  await Love(options);
+}
+canvas.addEventListener('webglcontextlost', () => fail('Graphics connection lost. Reload to play.'));
+launch().catch(error => {
+  console.error(error);
+  fail('Unable to load the game. Check your connection and WebGL support.');
+});
