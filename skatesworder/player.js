@@ -98,34 +98,59 @@ window.addEventListener('keydown', e => {
 }, true);
 document.addEventListener('contextmenu', e => e.preventDefault());
 
-// Use physical positions from the standard Gamepad layout, independent of
-// printed button labels. D-pad steering overrides analog drift.
+// A raw Pro 2 (Bluetooth 2dc8:6006) has a hat switch, two extra
+// face-button slots and analog triggers. Never apply this to a browser
+// that has already translated it to the standard Gamepad layout.
+function readPad(pad, before) {
+  const next = new Set();
+  const held = i => pad.buttons[i]?.pressed || pad.buttons[i]?.value > .5;
+  const rawPro = !pad.mapping && /8bitdo pro 2|2dc8.*6006/i.test(pad.id);
+  const swap = rawPro || (!pad.mapping && /switch pro controller/i.test(pad.id));
+  if (held(swap ? 1 : 0)) next.add('space');
+  if (held(swap ? 0 : 1)) next.add('escape');
+  if (held(rawPro ? 4 : swap ? 3 : 2)) next.add('w');
+  if (held(rawPro ? 11 : 9)) next.add('start');
+  if (held(rawPro ? 10 : 8)) next.add('back');
+  if (held(rawPro ? 6 : 4)) next.add('[');
+  if (held(rawPro ? 7 : 5)) next.add(']');
+
+  if (rawPro) {
+    // Chromium on macOS indexes the hat at usage 0x39 - 0x30.
+    // Neutral may be outside [-1,1], or zero before the first report.
+    const hat = pad.axes[9];
+    const step = (hat + 1) * 3.5;
+    const index = Math.round(step);
+    if (index >= 0 && index < 8 && Math.abs(step - index) < .2) {
+      const dirs = ['up','right','down','left'];
+      next.add(dirs[Math.floor(index/2)]);
+      if (index % 2) next.add(dirs[(index+1)/2 % 4]);
+    }
+    // HID brake and accelerator fill the first unused axis slots.
+    if (pad.axes.length >= 10 ? pad.axes[4] > 0 : held(8)) next.add('q');
+    if (pad.axes.length >= 10 ? pad.axes[3] > 0 : held(9)) next.add('e');
+  } else {
+    if (held(6)) next.add('q');
+    if (held(7)) next.add('e');
+    ['up','down','left','right'].forEach((key,i) => {
+      if (held(12+i)) next.add(key);
+    });
+  }
+  function stick(value, low, high) {
+    if (next.has(low) || next.has(high)) return;
+    if (value < -(before.has(low) ? .32 : .5)) next.add(low);
+    else if (value > (before.has(high) ? .32 : .5)) next.add(high);
+  }
+  stick(pad.axes[0], 'left', 'right');
+  stick(pad.axes[1], 'up', 'down');
+  return next;
+}
+
 function pollPad() {
   let list;
   try { list = navigator.getGamepads?.() || []; }
   catch { return; } // the embedding page may disallow the Gamepad API
   const pad = Array.from(list).find(p => p && p.connected);
-  const next = new Set();
-  if (pad && !document.hidden && document.hasFocus()) {
-    const held = i => pad.buttons[i]?.pressed || pad.buttons[i]?.value > 0.5;
-    const rawNintendo = !pad.mapping && /8bitdo pro 2|switch pro controller/i.test(pad.id);
-    const face = rawNintendo ? ['escape','space',null,'w'] : ['space','escape','w'];
-    face.forEach((key, i) => { if (key && held(i)) next.add(key); });
-    if (held(8) || held(9)) next.add(body.dataset.scene === 'end' ? 'r' : 'p');
-    if (held(6)) next.add('q');
-    if (held(7)) next.add('e');
-    if (held(4)) next.add('[');
-    if (held(5)) next.add(']');
-    function axis(a, b, value, low, high) {
-      if (held(a) || held(b)) {
-        if (held(a)) next.add(low);
-        if (held(b)) next.add(high);
-      } else if (value < -(padKeys.has(low) ? .32 : .5)) next.add(low);
-      else if (value > (padKeys.has(high) ? .32 : .5)) next.add(high);
-    }
-    axis(14, 15, pad.axes[0], 'left', 'right');
-    axis(12, 13, pad.axes[1], 'up', 'down');
-  }
+  const next = pad && !document.hidden && document.hasFocus() ? readPad(pad, padKeys) : new Set();
   if (next.size !== padKeys.size || [...next].some(k => !padKeys.has(k))) {
     const before = padKeys;
     padKeys = next;
@@ -135,7 +160,7 @@ function pollPad() {
         music.play().catch(() => { if (!unlocked) document.querySelector('#sound').hidden = false; });
       }
     }
-    for (const key of next) if (!before.has(key)) press(key);
+    for (const key of next) if (!before.has(key)) press('!' + key);
     publish();
   }
   if (!pad && mode === 'pad') {
