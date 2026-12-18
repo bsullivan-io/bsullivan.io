@@ -9,6 +9,12 @@ const statusText = document.querySelector('#status');
 const progress = document.querySelector('progress');
 const version = document.querySelector('meta[name="game-version"]').content;
 const storePrefix = 'skatesworder.';
+const playhead = new Uint8Array(24);
+function syncMusic() {
+  const time = music.paused || music.readyState < 2 ? -1 : music.currentTime;
+  encoder.encodeInto(time.toFixed(3) + '\n', playhead);
+  requestAnimationFrame(syncMusic);
+}
 const controls = new Uint8Array(512);
 const encoder = new TextEncoder();
 const pointers = new Map();
@@ -348,6 +354,7 @@ async function launch() {
     onAbort: () => fail('Could not start LÖVE. Check that WebGL is enabled.'),
     preRun: [() => {
       options.FS_createDataFile('/', 'game.love', data, true, false, true);
+      options.FS_createDataFile('/', 'playhead', playhead, true, false, true);
       options.FS_createDataFile('/', 'controls', controls, true, false, true);
       for (const name of ['leaderboard.txt', 'volume.txt']) {
         let value = '';
@@ -356,6 +363,7 @@ async function launch() {
       }
     }]
   };
+  syncMusic();
   requestAnimationFrame(pollPad);
   await Love(options);
 }
