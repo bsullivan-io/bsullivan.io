@@ -18,6 +18,7 @@ function syncMusic() {
 const controls = new Uint8Array(512);
 const encoder = new TextEncoder();
 const pointers = new Map();
+let mouseButtons = 0;
 let padKeys = new Set();
 let activePad = null;
 let taps = [];
@@ -38,6 +39,8 @@ window.addEventListener('resize', updateInset);
 // the Lua side acknowledges it, separately from currently held inputs.
 function publish() {
   const held = new Set([...padKeys, ...Array.from(pointers.values(), b => b.dataset.key)]);
+  if (mouseButtons & 1) held.add('q');
+  if (mouseButtons & 2) held.add('e');
   const message = mode + '/' + inset + ':' + [...held].join(' ') + ':' + taps.join(' ') + '\n';
   encoder.encodeInto(message, controls);
   body.dataset.mode = mode;
@@ -92,7 +95,15 @@ for (const button of document.querySelectorAll('[data-key]')) {
 }
 
 canvas.onpointerdown = e => {
-  if (body.dataset.scene === 'play' || e.button !== 0) return;
+  if (body.dataset.scene === 'play') {
+    if (e.pointerType === 'mouse' && (e.button === 0 || e.button === 2)) {
+      canvas.setPointerCapture(e.pointerId);
+      mouseButtons = e.buttons & 3;
+      publish();
+    }
+    return;
+  }
+  if (e.button !== 0) return;
   const rect = canvas.getBoundingClientRect();
   const x = Math.floor((e.clientX - rect.left) * 960 / rect.width);
   const y = Math.floor((e.clientY - rect.top) * 540 / rect.height);
@@ -100,7 +111,24 @@ canvas.onpointerdown = e => {
   press('@' + x + ',' + y);
 };
 
+// A second mouse button changes the buttons mask via pointermove.
+canvas.onpointermove = e => {
+  if (mouseButtons && e.pointerType === 'mouse' && mouseButtons !== (e.buttons & 3)) {
+    mouseButtons = e.buttons & 3;
+    publish();
+  }
+};
+function releaseMouse() {
+  if (!mouseButtons) return;
+  mouseButtons = 0;
+  publish();
+}
+canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
+  if (e.pointerType === 'mouse') releaseMouse();
+};
+
 function clearInput() {
+  releaseMouse();
   for (const id of pointers.keys()) release(id);
   padKeys.clear();
   taps = [];
@@ -312,6 +340,7 @@ function output(line) {
     taps = [];
     publish();
   } else if (line.startsWith('web:scene ')) {
+    releaseMouse();
     body.dataset.scene = line.slice(10);
     applyUpdate();
     for (const id of pointers.keys()) release(id);
