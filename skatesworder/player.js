@@ -7,6 +7,7 @@ const full = document.querySelector('#full');
 const music = document.querySelector('audio');
 const statusText = document.querySelector('#status');
 const progress = document.querySelector('progress');
+const version = document.querySelector('meta[name="game-version"]').content;
 const storePrefix = 'skatesworder.';
 const controls = new Uint8Array(512);
 const encoder = new TextEncoder();
@@ -212,6 +213,49 @@ function unlock() {
 for (const event of ['pointerdown','touchend','keydown']) window.addEventListener(event, unlock, true);
 music.onended = () => press('ended');
 
+// The version file is tiny. A fresh query also bypasses the Pages edge cache.
+let checking = false;
+let pendingVersion;
+let navigating = false;
+
+function applyUpdate() {
+  if (!pendingVersion || navigating || document.hidden) return;
+  if (!['title', 'end'].includes(body.dataset.scene)) return;
+  const url = new URL(location.href);
+  // If an edge served the old HTML during deployment, avoid a reload loop.
+  if (url.searchParams.get('release') === pendingVersion) return;
+  navigating = true;
+  url.searchParams.set('release', pendingVersion);
+  location.replace(url.href);
+}
+
+async function checkVersion() {
+  if (checking || navigating || document.hidden || !navigator.onLine) return;
+  checking = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch('version.txt?check=' + Date.now(), {
+      cache: 'no-store', signal: controller.signal
+    });
+    if (!response.ok) return;
+    const latest = (await response.text()).trim();
+    if (!/^[a-f0-9]{16}$/.test(latest)) return;
+    pendingVersion = latest !== version ? latest : null;
+    applyUpdate();
+  } catch {
+    // A connection loss should never stop a running game.
+  } finally {
+    clearTimeout(timeout);
+    checking = false;
+  }
+}
+
+window.addEventListener('pageshow', checkVersion);
+document.addEventListener('visibilitychange', checkVersion);
+window.addEventListener('online', checkVersion);
+setInterval(checkVersion, 60000);
+
 function fail(message) {
   body.dataset.scene = 'loading';
   progress.hidden = true;
@@ -224,12 +268,13 @@ function output(line) {
     publish();
   } else if (line.startsWith('web:scene ')) {
     body.dataset.scene = line.slice(10);
+    applyUpdate();
     for (const id of pointers.keys()) release(id);
   } else if (line.startsWith('web:gain ')) {
     setGain(Number(line.slice(9)));
   } else if (line.startsWith('web:track ')) {
     const [,gain,...title] = line.split(' ');
-    music.src = 'music/' + encodeURIComponent(title.join(' ')) + '.mp3';
+    music.src = 'music/' + encodeURIComponent(title.join(' ')) + '.mp3?v=' + version;
     setGain(Number(gain));
     playMusic();
   } else if (line.startsWith('web:save ')) {
@@ -258,6 +303,7 @@ async function launch() {
   const data = new Uint8Array(await new Blob(chunks).arrayBuffer());
   statusText.textContent = 'Starting LÖVE…';
   const options = {
+    locateFile: path => path === 'love.wasm' ? path + '?v=' + version : path,
     canvas, arguments: ['./game.love'], INITIAL_MEMORY: 128 * 1024 * 1024,
     print: output, printErr: console.warn,
     onAbort: () => fail('Could not start LÖVE. Check that WebGL is enabled.'),
