@@ -382,6 +382,12 @@ async function launch() {
     print: output, printErr: console.warn,
     onAbort: () => fail('Could not start LÖVE. Check that WebGL is enabled.'),
     preRun: [() => {
+      // Choose a fixed output for both orientations. The world can scale
+      // independently without reallocating the browser's drawing buffer.
+      const width = Math.max(innerWidth, innerHeight) * devicePixelRatio;
+      const hd = (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches)
+        && width > 960;
+      if (hd) options.FS_createDataFile('/', 'hd-display', encoder.encode('1'), true, false, true);
       options.FS_createDataFile('/', 'game.love', data, true, false, true);
       options.FS_createDataFile('/', 'playhead', playhead, true, false, true);
       options.FS_createDataFile('/', 'controls', controls, true, false, true);
