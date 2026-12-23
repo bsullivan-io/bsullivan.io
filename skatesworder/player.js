@@ -43,7 +43,7 @@ function publish() {
   if (mouseButtons & 2) held.add('e');
   const message = mode + '/' + inset + ':' + [...held].join(' ') + ':' + taps.join(' ') + '\n';
   encoder.encodeInto(message, controls);
-  body.dataset.mode = mode;
+  if (body.dataset.mode !== mode) body.dataset.mode = mode;
 }
 
 function press(key) {
@@ -53,8 +53,9 @@ function press(key) {
 
 function release(id) {
   const button = pointers.get(id);
+  if (!button) return; // pointerup is normally followed by lostpointercapture
   pointers.delete(id);
-  if (button && ![...pointers.values()].includes(button)) button.classList.remove('held');
+  if (![...pointers.values()].includes(button)) button.classList.remove('held');
   publish();
 }
 
@@ -215,6 +216,12 @@ function pollPad() {
   let list;
   try { list = navigator.getGamepads?.() || []; }
   catch { list = []; } // Release held controls if access is lost.
+  // Most phones never have a controller. Still check every frame for a
+  // connection and run the regular release path on disconnect.
+  if (activePad === null && mode !== 'pad' && !padKeys.size && !list.some(p => p?.connected)) {
+    requestAnimationFrame(pollPad);
+    return;
+  }
   const pads = Array.from(list).filter(p => p && p.connected);
   let next = new Set();
   let selected = null;
@@ -246,7 +253,9 @@ function pollPad() {
         music.play().catch(() => { if (!unlocked) document.querySelector('#sound').hidden = false; });
       }
     }
-    for (const key of next) if (!before.has(key)) press('!' + key);
+    for (const key of next) {
+      if (!before.has(key) && taps.length < 32) taps.push('!' + key);
+    }
     publish();
   }
   if (!pads.length && mode === 'pad') {
