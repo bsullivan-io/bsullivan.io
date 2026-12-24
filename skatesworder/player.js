@@ -393,7 +393,7 @@ async function launch() {
       if (hd) options.FS_createDataFile('/', 'hd-display', encoder.encode('1'), true, false, true);
       options.FS_createDataFile('/', 'game.love', data, true, false, true);
       options.FS_createDataFile('/', 'controls', controls, true, false, true);
-      for (const name of ['leaderboard.txt', 'volume.txt', 'park.txt']) {
+      for (const name of ['leaderboard-v2.txt', 'volume.txt', 'park.txt']) {
         let value = '';
         try { value = localStorage.getItem(storePrefix + name) || ''; } catch {}
         options.FS_createDataFile('/', name, encoder.encode(value), true, false, true);
