@@ -145,7 +145,8 @@ full.hidden = !document.fullscreenEnabled;
 full.onclick = fullscreen;
 window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','F3','Enter'].includes(e.code)) e.preventDefault();
+  if (['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','F3','Enter'].includes(e.code)
+    || (e.code === 'Tab' && body.dataset.scene === 'park')) e.preventDefault();
   if (e.code === 'KeyF' && !e.repeat && !full.hidden) fullscreen();
   mode = 'keyboard';
   publish();
