@@ -15,6 +15,7 @@ const pointers = new Map();
 let mouseButtons = 0;
 let padKeys = new Set();
 let activePad = null;
+let padStick = '';
 let taps = [];
 let mode = 'keyboard';
 let inset = 0;
@@ -33,6 +34,7 @@ window.addEventListener('resize', updateInset);
 // the Lua side acknowledges it, separately from currently held inputs.
 function publish() {
   const held = new Set([...padKeys, ...Array.from(pointers.values(), b => b.dataset.key)]);
+  if (padStick) held.add(padStick);
   if (mouseButtons & 1) held.add('q');
   if (mouseButtons & 2) held.add('e');
   const message = mode + '/' + inset + ':' + [...held].join(' ') + ':' + taps.join(' ') + '\n';
@@ -126,6 +128,7 @@ function clearInput() {
   releaseMouse();
   for (const id of pointers.keys()) release(id);
   padKeys.clear();
+  padStick = '';
   taps = [];
   press('blur');
 }
@@ -207,6 +210,18 @@ function readPad(pad, before) {
   return next;
 }
 
+// Send the stick's exact angle as well, for steering in the skatepark. Leave it
+// out when the D-pad is held, so that keeps priority.
+function readStick(pad, keys) {
+  const [x = 0, y = 0] = pad.axes;
+  if (Math.hypot(x, y) < .35) return '';
+  if ((keys.has('left') && x > -.3) || (keys.has('right') && x < .3)
+    || (keys.has('up') && y > -.3) || (keys.has('down') && y < .3)) return '';
+  // Steps of 0.05 avoid republishing sensor noise.
+  const part = v => Math.round(Math.max(-1, Math.min(1, v)) * 20) * 5;
+  return 'stick=' + part(x) + ',' + part(y);
+}
+
 function pollPad() {
   let list;
   try { list = navigator.getGamepads?.() || []; }
@@ -238,10 +253,13 @@ function pollPad() {
       }
     }
   }
-  if (selected !== activePad || next.size !== padKeys.size || [...next].some(k => !padKeys.has(k))) {
+  const chosen = pads.find(p => p.index === selected);
+  const stick = chosen ? readStick(chosen, next) : '';
+  if (stick !== padStick || selected !== activePad || next.size !== padKeys.size || [...next].some(k => !padKeys.has(k))) {
     const before = selected === activePad ? padKeys : new Set();
     activePad = selected;
     padKeys = next;
+    padStick = stick;
     if (next.size) {
       mode = 'pad';
       if (!unlocked && music.paused && music.src) {
