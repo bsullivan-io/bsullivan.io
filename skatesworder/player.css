@@ -1,8 +1,8 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
 :root {
   color-scheme: dark;
-  --gold: #ffdf72;
-  --aqua: #60ffed;
+  --gold: #f8daa0;
+  --aqua: #aee4d2;
   --room: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
   --height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
@@ -15,9 +15,9 @@ body.touch { overflow: hidden; position: fixed; inset: 0; min-height: 0; height:
 body.touch main, body.touch canvas, body.touch .bank { touch-action: none }
 body {
   margin: 0;
-  background: radial-gradient(ellipse at 50% 45%, #35237c, #0f1040 66%, #080824);
-  color: #fff8e5;
-  font: 600 14px system-ui, sans-serif;
+  background: radial-gradient(ellipse at 50% 45%, #38463e, #19221f 66%, #0d1212);
+  color: #fff3db;
+  font: 600 14px "Avenir Next Condensed", "Arial Narrow", system-ui, sans-serif;
   min-height: 100vh;
   min-height: 100dvh;
   padding: env(safe-area-inset-top) var(--room) env(safe-area-inset-bottom);
@@ -40,15 +40,14 @@ h1, strong {
   display: flex;
   align-items: center;
   margin: 0 auto 0 0;
-  text-transform: uppercase;
   color: var(--gold);
-  font: italic 950 clamp(15px, 2vw, 21px) system-ui, sans-serif;
-  text-shadow: -1px 2px #cb277c;
-  letter-spacing: .09em;
+  font: italic bold clamp(18px, 2vw, 24px) "Iowan Old Style", Palatino, Georgia, serif;
+  text-shadow: -1px 2px #85532b;
+  letter-spacing: .005em;
 }
 i {
   width: .65em; height: .65em; display: block;
-  background: linear-gradient(135deg, var(--aqua) 50%, #3042c3 50%);
+  background: linear-gradient(135deg, var(--gold) 50%, #9d6b38 50%);
   transform: rotate(45deg);
   outline: 1px solid var(--gold); outline-offset: 2px;
   margin: 0 .9em 0 .3em;
@@ -56,7 +55,7 @@ i {
 button {
   display: flex; align-items: center; justify-content: center;
   font: inherit; touch-action: none; cursor: pointer;
-  background: transparent; color: #d1cfea; border: 0; border-radius: 6px;
+  background: transparent; color: #d3d6c8; border: 0; border-radius: 6px;
 }
 header button { height: 40px; padding: 0 10px; gap: 7px }
 button:hover { color: white; background-color: #ffffff0b }
@@ -64,26 +63,26 @@ button[aria-pressed=true] { color: var(--aqua) }
 svg { width: 21px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linejoin: round }
 #stage {
   grid-area: game; position: relative; width: 100%; align-self: center;
-  box-shadow: 0 0 0 1px #60ffed, 0 0 0 3px #090913, 0 0 0 4px #eb4785, 0 15px 60px #05051190;
+  box-shadow: 0 0 0 1px #dbc18e, 0 0 0 3px #101612, 0 0 0 4px #937344, 0 15px 60px #02050590;
   aspect-ratio: 16/9;
 }
 canvas { width: 100% !important; height: 100% !important; position: absolute; inset: 0; display: block }
 #load {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 1em; background: radial-gradient(#362794, #0e0b31);
+  justify-content: center; gap: 1em; background: radial-gradient(#33453e, #101917);
 }
 #load i { margin: 0; font-size: 1.3em; animation: glow 1.4s ease-in-out infinite alternate }
-@keyframes glow { to { box-shadow: 0 0 24px var(--aqua) } }
+@keyframes glow { to { box-shadow: 0 0 24px var(--gold) } }
 strong { font-size: clamp(21px, 5vw, 48px); margin: 0 }
 progress { width: min(70%, 300px); height: 6px; accent-color: var(--aqua) }
-#status, footer { color: #bab8d0; text-align: center }
+#status, footer { color: #c4c8b7; text-align: center }
 a { color: var(--aqua) }
 footer { grid-area: foot; padding: 20px 0 10px }
 #keys, body[data-mode=pad] #pad { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 2.5vw }
 kbd {
   display: inline-block; margin-right: .25em; padding: .23em .55em;
-  color: #fff8e5; font: 650 13px system-ui; background: #222162;
-  border: 1px solid #58566e; border-bottom-width: 3px; border-radius: 5px;
+  color: #fff3db; font: 650 13px system-ui; background: #283934;
+  border: 1px solid #71654f; border-bottom-width: 3px; border-radius: 5px;
 }
 .bank, .bank button, #pad, body[data-mode=pad] #keys, footer p,
 body:not([data-scene=loading]) #load, [hidden] { display: none }
@@ -99,18 +98,18 @@ body:not([data-scene=loading]) #load, [hidden] { display: none }
 .bank.left { grid-area: left }
 .bank.right { grid-area: right; justify-self: end; max-width: 135px }
 .bank button {
-  background: linear-gradient(#443298, #1b194d);
-  color: var(--gold); border: 1px solid #ff79a0; font-weight: 750;
+  background: linear-gradient(#394b43, #1a2723);
+  color: var(--gold); border: 1px solid #caab6b; font-weight: 750;
   text-transform: uppercase; letter-spacing: .04em; font-size: clamp(13px, 2vw, 17px);
-  box-shadow: inset 0 2px #ffffff28, inset 0 -4px #07071980, 0 3px 6px #080812;
+  box-shadow: inset 0 2px #ffffff28, inset 0 -4px #0c141180, 0 3px 6px #0e1210;
 }
 .left button { font-size: 28px; flex-direction: column; line-height: 1 }
 
 small { font: 700 10px system-ui; letter-spacing: .06em }
-.bank .primary { color: var(--aqua); border-color: #60ffed; background: linear-gradient(#2554a0, #192463) }
+.bank .primary { color: #fff3db; border-color: #edb96f; background: linear-gradient(#9c4722, #672814) }
 .right [data-key=p] {
   width: 44px; height: 44px; place-self: end; color: #fff3d7;
-  border-radius: 50%; background: #211051cc;
+  border-radius: 50%; background: #172220cc;
 }
 .touch[data-scene=play] .right {
   --action-size: clamp(88px, 13dvh, 120px);
@@ -124,12 +123,12 @@ small { font: 700 10px system-ui; letter-spacing: .06em }
   border-radius: 50%;
   border-width: 2px;
 }
-.bank .held { background: var(--gold); color: #111226; transform: translateY(2px) }
+.bank .held { background: var(--gold); color: #172422; transform: translateY(2px) }
 body[data-scene=play] .play { display: flex }
 .touch .left [data-key=right] {
   width: clamp(68px, 10vw, 92px); aspect-ratio: 1; border-radius: 50%;
   align-self: center; justify-self: start; font-size: 36px;
-  color: var(--aqua); border: 2px solid #60ffed;
+  color: var(--aqua); border: 2px solid #aee4d2;
 }
 .touch .left { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 @media (orientation: portrait) {
@@ -173,7 +172,7 @@ body[data-scene=play] .play { display: flex }
     grid-template-areas: "game game";
     grid-template-columns: 1fr 1fr;
   }
-  .touch:not([data-scene=play]) header button { background: #090916aa }
+  .touch:not([data-scene=play]) header button { background: #101917aa }
 }
 @media (pointer: coarse) {
   .touch:not([data-scene=play]) #touch { display: none }
@@ -215,7 +214,7 @@ body[data-scene=play] .play { display: flex }
     grid-template-rows: clamp(46px, 15dvh, 72px) clamp(68px, 10vw, 92px);
   }
   .touch[data-scene=play] .left [data-key=left] { height: 80%; align-self: center }
-  .touch[data-scene=play] .left [data-key=right]:not(.held) { background: #192863d4 }
+  .touch[data-scene=play] .left [data-key=right]:not(.held) { background: #25453bd4 }
   .touch[data-scene=play] .right {
     /* Keep a gap below Pause even when the Safari toolbar is visible. */
     --action-size: min(clamp(104px, 14vw, 128px), 26.5dvh, calc(36dvh - 29px));
@@ -228,10 +227,10 @@ body[data-scene=play] .play { display: flex }
     position: fixed; right: var(--thumb-edge); top: 15dvh;
   }
   .touch[data-scene=play] .bank button:not(.held) {
-    background: #21134ec9; box-shadow: inset 0 2px #ffffff38, inset 0 -4px #f456a02b, 0 2px 4px #07071755;
-    text-shadow: 0 1px 3px #080812;
+    background: #13221dcc; box-shadow: inset 0 2px #ffffff38, inset 0 -4px #e9af592b, 0 2px 4px #0c161355;
+    text-shadow: 0 1px 3px #0e1210;
   }
-  .touch[data-scene=play] .bank .primary:not(.held) { background: #152d68ce }
+  .touch[data-scene=play] .bank .primary:not(.held) { background: #783518db }
   .touch[data-scene=play] header { display: none }
 }
 @media (orientation: landscape) and (max-aspect-ratio: 2/1) {
