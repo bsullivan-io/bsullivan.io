@@ -363,7 +363,12 @@ function output(line) {
     publish();
   } else if (line.startsWith('web:scene ')) {
     releaseMouse();
-    body.dataset.scene = line.slice(10);
+    // Preserve the play viewport and pause target through the finishing shot.
+    const scene = line.slice(10);
+    body.dataset.scene = scene === 'finale' ? 'play' : scene;
+    for (const control of document.querySelectorAll('.bank button:not([data-key="p"])')) {
+      control.style.visibility = scene === 'finale' ? 'hidden' : '';
+    }
     applyUpdate();
     for (const id of pointers.keys()) release(id);
   } else if (line.startsWith('web:gain ')) {
