@@ -406,10 +406,15 @@ async function launch() {
     preRun: [() => {
       // Choose a fixed output for both orientations. The world can scale
       // independently without reallocating the browser's drawing buffer.
-      const width = Math.max(innerWidth, innerHeight) * devicePixelRatio;
-      const hd = (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches)
-        && width > 960;
-      if (hd) options.FS_createDataFile('/', 'hd-display', encoder.encode('1'), true, false, true);
+      const touch = navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches;
+      const pixels = (touch ? Math.max(innerWidth, innerHeight) : canvas.getBoundingClientRect().width)
+        * devicePixelRatio;
+      // Match the world's quarter-density steps so the full-size pass can
+      // draw directly to the canvas. Phones keep a single rotation-safe size.
+      if (pixels > 960) {
+        const width = touch ? 1920 : Math.min(1920, Math.ceil(pixels / 240) * 240);
+        options.FS_createDataFile('/', 'hd-display', encoder.encode(String(width)), true, false, true);
+      }
       options.FS_createDataFile('/', 'game.love', data, true, false, true);
       options.FS_createDataFile('/', 'controls', controls, true, false, true);
       for (const name of ['leaderboard-v2.txt', 'volume.txt', 'park.txt']) {
