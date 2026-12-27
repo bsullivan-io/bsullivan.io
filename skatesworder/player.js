@@ -278,7 +278,18 @@ function pollPad() {
   requestAnimationFrame(pollPad);
 }
 
-// Browsers can defer sound until the first user gesture.
+// Browsers can defer sound until the first user gesture. The engine makes its
+// own context for effects and resumes it once, on touchstart, which iOS does
+// not accept as a gesture. Keep every context so unlock can retry them all.
+const contexts = [];
+if (window.AudioContext) {
+  window.AudioContext = class extends AudioContext {
+    constructor(...options) {
+      super(...options);
+      contexts.push(this);
+    }
+  };
+}
 let unlocked = false;
 let gainNode, trackGain = 1;
 function playMusic() {
@@ -302,10 +313,13 @@ function unlock() {
       context.createMediaElementSource(music).connect(gainNode).connect(context.destination);
     }
   }
-  if (gainNode?.context.state === 'suspended') gainNode.context.resume();
+  for (const context of contexts) {
+    // iOS reports 'interrupted' after a call or another app takes the sound.
+    if (context.state !== 'running' && context.state !== 'closed') context.resume().catch(() => {});
+  }
   playMusic();
 }
-for (const event of ['pointerdown','touchend','keydown']) window.addEventListener(event, unlock, true);
+for (const event of ['pointerdown','pointerup','touchend','keydown']) window.addEventListener(event, unlock, true);
 music.onended = () => press('ended');
 
 // The version file is tiny. A fresh query also bypasses the Pages edge cache.
