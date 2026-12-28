@@ -15,6 +15,7 @@ const pointers = new Map();
 let mouseButtons = 0;
 let padKeys = new Set();
 let activePad = null;
+let padConnected = false;
 let padStick = '';
 let taps = [];
 let mode = 'keyboard';
@@ -29,6 +30,12 @@ function updateInset() {
 }
 new ResizeObserver(updateInset).observe(canvas);
 window.addEventListener('resize', updateInset);
+
+function padLegend(style) {
+  const ps = style === 'playstation';
+  const labels = ps ? ['×','□','L2','R2','Options'] : ['A','X','LT','RT','Menu'];
+  document.querySelectorAll('#pad [data-button]').forEach((key,i) => key.textContent = labels[i]);
+}
 
 // A tap can start and end between two game frames. Keep the press until
 // the Lua side acknowledges it, separately from currently held inputs.
@@ -59,7 +66,7 @@ function setTouch(enabled) {
   for (const id of pointers.keys()) release(id);
   body.classList.toggle('touch', enabled);
   touch.setAttribute('aria-pressed', enabled);
-  mode = enabled ? 'touch' : 'keyboard';
+  mode = enabled ? 'touch' : padConnected ? 'pad' : 'keyboard';
   publish();
 }
 setTouch(matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0);
@@ -151,7 +158,7 @@ window.addEventListener('keydown', e => {
   if (['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','F3','Enter'].includes(e.code)
     || (e.code === 'Tab' && body.dataset.scene === 'park')) e.preventDefault();
   if (e.code === 'KeyF' && !e.repeat && !full.hidden) fullscreen();
-  mode = 'keyboard';
+  mode = padConnected ? 'pad' : 'keyboard';
   publish();
 }, true);
 document.addEventListener('contextmenu', e => e.preventDefault());
@@ -228,7 +235,15 @@ function pollPad() {
   catch { list = []; } // Release held controls if access is lost.
   // Most phones never have a controller. Still check every frame for a
   // connection and run the regular release path on disconnect.
-  if (activePad === null && mode !== 'pad' && !padKeys.size && !list.some(p => p?.connected)) {
+  const connected = list.some(p => p?.connected);
+  if (padConnected !== connected) {
+    padConnected = connected;
+    if (connected) {
+      mode = 'pad';
+      publish();
+    }
+  }
+  if (activePad === null && mode !== 'pad' && !padKeys.size && !connected) {
     requestAnimationFrame(pollPad);
     return;
   }
@@ -394,6 +409,7 @@ function output(line) {
     playMusic();
   } else if (line.startsWith('web:save ')) {
     const [,name,...data] = line.split(' ');
+    if (name === 'prompts.txt') padLegend(data[0]);
     try { localStorage.setItem(storePrefix + name, data.join(' ').replaceAll('|','\n')); } catch {}
   } else {
     console.log(line);
@@ -436,9 +452,10 @@ async function launch() {
       }
       options.FS_createDataFile('/', 'game.love', data, true, false, true);
       options.FS_createDataFile('/', 'controls', controls, true, false, true);
-      for (const name of ['leaderboard-v2.txt', 'volume.txt', 'park-v2.txt', 'unlocks.txt']) {
+      for (const name of ['leaderboard-v2.txt', 'volume.txt', 'park-v2.txt', 'unlocks.txt', 'prompts.txt']) {
         let value = '';
         try { value = localStorage.getItem(storePrefix + name) || ''; } catch {}
+        if (name === 'prompts.txt') padLegend(value);
         options.FS_createDataFile('/', name, encoder.encode(value), true, false, true);
       }
     }]
