@@ -112,7 +112,7 @@ small { font: 700 10px system-ui; letter-spacing: .06em }
   border-radius: 50%; background: #172220cc;
 }
 .touch[data-scene=play] .right {
-  --action-size: clamp(88px, 13dvh, 120px);
+  --action-size: clamp(94px, 14dvh, 130px);
   grid-template-rows: 44px;
   grid-auto-rows: var(--action-size);
 }
@@ -126,15 +126,21 @@ small { font: 700 10px system-ui; letter-spacing: .06em }
 .bank .held { background: var(--gold); color: #172422; transform: translateY(2px) }
 body[data-scene=play] .play { display: flex }
 .touch .left [data-key=right] {
-  width: clamp(68px, 10vw, 92px); aspect-ratio: 1; border-radius: 50%;
+  width: var(--forward-size); aspect-ratio: 1; border-radius: 50%;
   align-self: center; justify-self: start; font-size: 36px;
   color: var(--aqua); border: 2px solid #aee4d2;
 }
-.touch .left { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.touch .left {
+  --forward-size: clamp(73px, 10.8vw, 100px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 @media (orientation: portrait) {
-  .touch .left [data-key=right] { width: 82px }
   .touch .right [data-key=p] { position: relative; bottom: 6px }
-  .touch .left { grid-template-rows: 60px 82px }
+  .touch .left {
+    --forward-size: 88px;
+    width: min(100%, 174px);
+    grid-template-rows: 65px var(--forward-size);
+  }
 }
 .touch footer div, body.touch[data-mode] #pad { display: none !important }
 .touch footer p { display: block; margin: 0; font-size: 12px }
@@ -210,14 +216,15 @@ body[data-scene=play] .play { display: flex }
   }
   .touch[data-scene=play] .left {
     left: var(--thumb-edge);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: clamp(46px, 15dvh, 72px) clamp(68px, 10vw, 92px);
+    width: clamp(104px, 14vw, 152px);
+    grid-template-rows: clamp(49px, 16dvh, 78px) var(--forward-size);
   }
   .touch[data-scene=play] .left [data-key=left] { height: 80%; align-self: center }
   .touch[data-scene=play] .left [data-key=right]:not(.held) { background: #25453bd4 }
   .touch[data-scene=play] .right {
     /* Keep a gap below Pause even when the Safari toolbar is visible. */
-    --action-size: min(clamp(104px, 14vw, 128px), 26.5dvh, calc(36dvh - 29px));
+    --action-size: min(clamp(112px, 15vw, 138px), 28.5dvh, calc(37dvh - 28px));
+    bottom: max(10.5dvh, calc(env(safe-area-inset-bottom) + 8px));
     min-width: var(--action-size);
     right: var(--thumb-edge);
     grid-template-rows: none;
