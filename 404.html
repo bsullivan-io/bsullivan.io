@@ -1,25 +1,24 @@
 ---
 permalink: /404.html
-layout: default
+layout: null
 ---
-
-<style type="text/css" media="screen">
-  .container {
-    margin: 10px auto;
-    max-width: 600px;
-    text-align: center;
-  }
-  h1 {
-    margin: 30px 0;
-    font-size: 4em;
-    line-height: 1;
-    letter-spacing: -1px;
-  }
-</style>
-
-<div class="container">
-  <h1>404</h1>
-
-  <p><strong>Page not found :(</strong></p>
-  <p>The requested page could not be found.</p>
-</div>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Page not found | {{ site.title | escape }}</title>
+  <style>
+    body { margin: 12vh auto; padding: 0 24px; max-width: 36rem; color: #323031; background: #f6f0e4; font: 18px/1.6 system-ui, sans-serif; }
+    a { color: #084c61; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/">{{ site.title | escape }}</a>
+    <h1>Page not found</h1>
+    <p>Looking for help with a website? <a href="/#services">Browse my services</a> or <a href="/#contact">get in touch</a>.</p>
+  </main>
+</body>
+</html>

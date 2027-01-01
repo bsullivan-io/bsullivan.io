@@ -2,7 +2,7 @@
 title: "Brian Sullivan Web Services"
 url: "https://bsullivan.io"
 baseurl: ""
-description: "Custom websites, SEO, website maintenance and web apps for small businesses in Marcellus, Syracuse and Central New York. 15+ years of experience."
+description: "Web design, web development, local SEO and website maintenance for small businesses in Syracuse, Marcellus and Central New York."
 
 # Build settings
 markdown: kramdown
@@ -52,7 +52,7 @@ resume_social_links:
   # resume_facebook_url:          "insert Facebook URL here"
   resume_linkedin_url:          "https://www.linkedin.com/in/brian-sullivan-8a896166/"
   # resume_instagram_url:         "insert your Instagram URL here"
-  resume_website_url:           "http://bsullivan.io"
+  resume_website_url:           "https://bsullivan.io/"
   # resume_medium_url:            "https://medium.com/@jglovier"
 resume_print_social_links:      true
 
@@ -69,6 +69,9 @@ exclude:
   - Gemfile.lock
   - node_modules
   - vendor
+  - CLAUDE.md
+  - AGENTS.md
+  - _posts/2023-12-28-welcome-to-jekyll.markdown
   - TASK_BOARD.md
   - Tasks
   - .obsidian

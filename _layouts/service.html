@@ -5,7 +5,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% include service-seo.html %}
-  <link rel="icon" href="/images/favicon.png">
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #f6f0e4; color: #323031; font: 18px/1.65 Arial, sans-serif; }
@@ -35,7 +34,7 @@
 <body>
 <header><div class="wrap"><a class="brand" href="/">Brian Sullivan Web Services</a><nav aria-label="Primary"><a href="/#services">Services</a><a href="/#work">Work</a><a href="#contact">Get in touch</a></nav></div></header>
 <main class="wrap">
-  <a href="/">Home</a> / Services
+  <a href="/">Home</a> / <a href="/#services">Services</a>
   <p class="eyebrow">Marcellus · Syracuse · Central New York</p>
   <h1>{{ page.heading | escape }}</h1>
   <div class="content">{{ content }}</div>
@@ -45,6 +44,6 @@
     <div class="actions"><a class="button" href="mailto:{{ site.resume_contact_email }}?subject={{ page.service_name | url_encode }}">Send an email</a><a class="button" href="https://m.me/61595393150410" target="_blank" rel="noopener noreferrer" aria-label="Message Brian Sullivan Web Services on Facebook">Message on Facebook</a></div>
   </section>
 </main>
-<footer><div class="wrap">Brian Sullivan Web Services · Based in Marcellus, NY<nav aria-label="Service pages"><a href="/services/website-design/">Website design</a><a href="/services/seo/">SEO</a><a href="/services/website-maintenance/">Website maintenance</a><a href="/services/custom-web-apps/">Custom web apps</a><a href="/fire/">Fire department websites</a></nav></div></footer>
+<footer><div class="wrap">Brian Sullivan Web Services · Based in Marcellus, NY<nav aria-label="Service pages"><a href="/services/website-design/">Website design</a><a href="/services/seo/">SEO</a><a href="/services/website-maintenance/">Website maintenance</a><a href="/services/custom-web-apps/">Custom web development</a><a href="/fire/">Fire department websites</a></nav></div></footer>
 </body>
 </html>

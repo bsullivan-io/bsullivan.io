@@ -6,7 +6,6 @@
   <meta name="facebook-domain-verification" content="ahkrjvhkkfn3sk5nm1lslrjxapruxf" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% include service-seo.html %}
-  <link rel="icon" type="image/x-icon" href="/images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -192,10 +191,13 @@
     .banner .cap { position: absolute; right: 18px; top: 18px; background: var(--paper); border: var(--line); border-radius: 99px; padding: 6px 14px; }
 
     .svc-list { border-top: var(--line); }
-    .svc { display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.2fr) 46px; gap: clamp(16px, 3vw, 44px); align-items: start; padding: 32px 18px 32px 0; border-bottom: 1px solid var(--rule); transition: background .3s, padding .3s; }
+    .svc { position: relative; display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.2fr) 46px; gap: clamp(16px, 3vw, 44px); align-items: start; padding: 32px 18px 32px 0; border-bottom: 1px solid var(--rule); transition: background .3s, padding .3s; }
     .svc:hover { background: var(--gold); padding-left: 18px; }
     .svc .n { font-family: var(--mono); font-size: .82rem; padding-top: 10px; }
     .svc h3 { font-size: clamp(1.7rem, 2.8vw, 2.5rem); font-weight: 800; font-variation-settings: "wdth" 78; letter-spacing: -.02em; line-height: 1; }
+    .svc h3 a { text-decoration: none; }
+    .svc h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+    .svc h3 a:focus-visible::after { outline: 3px solid var(--teal); }
     .svc p { color: var(--ink-soft); font-size: 1rem; margin: 4px 0 12px; }
     .svc .tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .svc .tags span { font-family: var(--mono); font-size: .68rem; text-transform: uppercase; border: 1px solid var(--graphite); border-radius: 99px; padding: 2px 10px; }
@@ -334,6 +336,7 @@
       .svc:hover { padding-left: 0; background: none; }
       .svc > div { grid-column: 2; }
       .svc .go { display: none; }
+      .svc h3 a { color: var(--dteal); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .12em; }
       .mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 180px); }
       .m-a { grid-column: span 2; }
       .tile { padding: 18px; }
@@ -346,6 +349,7 @@
       .desk { bottom: 7%; }
     }
     @media (max-width: 480px) {
+      .banner .big { font-size: 22vw; }
       .steps { grid-template-columns: 1fr; }
     }
   </style>
@@ -373,8 +377,8 @@
     <div class="hero-copy">
       <div>
         <span class="label"><span class="n">Web development</span> Search · Email · IT</span>
-        <h1 id="hero-title">Web design and SEO <span class="hl"><span>for Syracuse small businesses.</span></span></h1>
-        <p class="lede">Based in Marcellus, NY, I build websites and web apps for small businesses, set up email and search listings, and provide updates and support after a site goes live.</p>
+        <h1 id="hero-title">Web design and development <span class="hl"><span>for Syracuse small businesses.</span></span></h1>
+        <p class="lede">I’m Brian Sullivan, a web developer based in Marcellus, NY. I build websites for small businesses across Central New York and handle local SEO, hosting and updates after launch.</p>
         <div class="hero-actions">
           <a class="pill pill-dark" href="#contact">Start a conversation <span class="arrow" aria-hidden="true">→</span></a>
           <a class="pill pill-ghost" href="#services">View services</a>
@@ -463,57 +467,57 @@
         <div class="svc-list">
           <article class="svc reveal">
             <span class="n">[01]</span>
-            <h3>Website Design &amp; Development</h3>
+            <h3><a href="/services/website-design/">Website Design &amp; Redesign</a></h3>
             <div>
               <p>Custom websites that load quickly and work well on phones. I handle hosting, domain setup and SSL certificates.</p>
               <div class="tags"><span>Design</span><span>Mobile</span><span>Hosting</span><span>Domains</span></div>
             </div>
-            <a class="go" href="/services/website-design/" aria-label="Learn about website design">→</a>
+            <span class="go" aria-hidden="true">→</span>
           </article>
           <article class="svc reveal">
             <span class="n">[02]</span>
-            <h3>Search, Ads &amp; Analytics</h3>
+            <h3><a href="/services/seo/">Local SEO, Ads &amp; Analytics</a></h3>
             <div>
               <p>Google Business Profile setup, local SEO, Google Ads campaigns, and analytics reporting that shows where your customers are coming from.</p>
               <div class="tags"><span>SEO</span><span>Google Ads</span><span>Analytics</span><span>Listings</span></div>
             </div>
-            <a class="go" href="/services/seo/" aria-label="Learn about search and analytics">→</a>
+            <span class="go" aria-hidden="true">→</span>
           </article>
           <article class="svc reveal">
             <span class="n">[03]</span>
-            <h3>Social &amp; Dynamic Content</h3>
+            <h3><a href="#contact">Social &amp; Dynamic Content</a></h3>
             <div>
-              <p>Facebook and Instagram posts can appear on your website automatically, so you only need to post once. I can automatically import posts from your business's social media accounts and display them on your website.</p>
+              <p>Post a special, event or menu update on Facebook or Instagram and have it appear automatically on your website.</p>
               <div class="tags"><span>Social feeds</span><span>Events</span><span>Menus</span><span>Reviews</span></div>
             </div>
-            <a class="go" href="#contact" aria-label="Ask about social content">→</a>
+            <span class="go" aria-hidden="true">→</span>
           </article>
           <article class="svc reveal">
             <span class="n">[04]</span>
-            <h3>Email &amp; Workspace</h3>
+            <h3><a href="#contact">Email &amp; Workspace</a></h3>
             <div>
               <p>Email at your own domain, plus shared calendars and files, set up in Google Workspace or Microsoft 365 with the right security settings.</p>
               <div class="tags"><span>Google Workspace</span><span>Microsoft 365</span><span>Security</span></div>
             </div>
-            <a class="go" href="#contact" aria-label="Ask about email and workspace">→</a>
+            <span class="go" aria-hidden="true">→</span>
           </article>
           <article class="svc reveal">
             <span class="n">[05]</span>
-            <h3>Custom Web Apps</h3>
+            <h3><a href="/services/custom-web-apps/">Custom Web Development</a></h3>
             <div>
               <p>Online ordering, appointment booking, quote request forms, Stripe payments, AI tools, and integrations between the software you already use.</p>
               <div class="tags"><span>Ordering</span><span>Booking</span><span>Payments</span><span>APIs</span><span>AI</span></div>
             </div>
-            <a class="go" href="/services/custom-web-apps/" aria-label="Learn about custom web apps">→</a>
+            <span class="go" aria-hidden="true">→</span>
           </article>
           <article class="svc reveal">
             <span class="n">[06]</span>
-            <h3>IT Services</h3>
+            <h3><a href="#contact">IT Services</a></h3>
             <div>
               <p>Backups, software updates, multi-factor sign-in and device setup for small offices, including help with HIPAA and NY DFS requirements.</p>
               <div class="tags"><span>Backups</span><span>MFA</span><span>Devices</span><span>Compliance</span></div>
             </div>
-            <a class="go" href="#contact" aria-label="Ask about IT services">→</a>
+            <span class="go" aria-hidden="true">→</span>
           </article>
         </div>
       </div>
@@ -624,7 +628,7 @@
     </section>
 
     <!-- ============ ABOUT ============ -->
-    <section class="about" aria-labelledby="about-title">
+    <section id="about" class="about" aria-labelledby="about-title">
       <div class="wrap">
         <div class="collage reveal">
           <div class="duo duo-teal" aria-hidden="true"><img src="/images/stock/laptop-code-plant.jpg" alt="" loading="lazy"></div>
@@ -678,7 +682,7 @@
   <div class="checker-strip" aria-hidden="true"></div>
   <footer>
     <div class="wrap">
-      <span>© {{ site.time | date: "%Y" }} Brian Sullivan</span>
+      <span>© {{ site.time | date: "%Y" }} {{ site.title | escape }}</span>
       <nav aria-label="Footer">
         <a class="pill" href="#services">Services</a>
         <a class="pill" href="#work">Work</a>

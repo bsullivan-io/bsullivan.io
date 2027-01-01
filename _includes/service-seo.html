@@ -3,6 +3,7 @@
 {% assign seo_url = page.url | absolute_url %}
 {% assign seo_image = page.image | default: '/images/social-preview.png' | absolute_url %}
 {% assign seo_image_alt = page.image_alt | default: 'Brian Sullivan Web Services — websites, SEO and web apps for small businesses in Marcellus and Syracuse, NY' %}
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <title>{{ seo_title | escape }}</title>
 <meta name="description" content="{{ seo_description | escape }}">
 <link rel="canonical" href="{{ seo_url }}">
@@ -25,10 +26,10 @@
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": "https://bsullivan.io/#business",
-  "name": "Brian Sullivan Web Services",
+  "name": {{ site.title | jsonify }},
   "url": "https://bsullivan.io/",
   "image": "https://bsullivan.io/images/social-preview.png",
-  "description": "Website design, SEO, website maintenance and custom web applications for small businesses in Marcellus, Syracuse and Central New York.",
+  "description": {{ site.description | jsonify }},
   "email": {{ site.resume_contact_email | jsonify }},
   "founder": { "@type": "Person", "name": "Brian Sullivan" },
   "areaServed": ["Marcellus, NY", "Syracuse, NY", "Central New York"],
